@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 };
 
 const REPO = "https://github.com/mcsplat/bay-flood";
-const LINKEDIN = "https://www.linkedin.com/in/matthewecarter/";
 
 const SOURCES = [
   ["National Weather Service", "Flood, flash flood, coastal flood, and surf alerts", "about every 2 minutes"],
