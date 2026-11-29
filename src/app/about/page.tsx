@@ -50,26 +50,12 @@ export default function AboutPage() {
       <Section title="Who I am">
         <p>
           I&apos;m{" "}
-          <a
-            href={LINKEDIN}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
             Matt Carter
           </a>
           . I built Bay Flood Watch as an independent side project. It isn&apos;t affiliated with any government
           agency, utility, or news organization.
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <a
-            href={LINKEDIN}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
-            Connect on LinkedIn<span className="sr-only"> (opens in a new tab)</span> ↗
-          </a>
         </p>
       </Section>
 
