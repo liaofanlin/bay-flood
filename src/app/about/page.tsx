@@ -51,7 +51,6 @@ export default function AboutPage() {
         <p>
           I&apos;m{" "}
             Matt Carter
-          </a>
           . I built Bay Flood Watch as an independent side project. It isn&apos;t affiliated with any government
           agency, utility, or news organization.
         </p>
