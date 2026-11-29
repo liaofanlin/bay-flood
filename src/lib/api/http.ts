@@ -1,5 +1,5 @@
 /** api.weather.gov asks for a User-Agent that identifies the app and how to reach it. */
-const USER_AGENT = "BayFloodWatch/1.0 (+https://bayflood.watch)";
+const USER_AGENT = "BayFloodWatchTest/1.0 (+https://bay-flood-test.vercel.app)";
 
 export async function getJson<T>(
   url: string,
