@@ -111,19 +111,6 @@ export default function AboutPage() {
           explains how to get started.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <a
-            href={REPO}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-navy px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep"
-          >
-            <GitHubMark />
-            View on GitHub
-          </a>
-          <a
-            href={`${REPO}/issues/new/choose`}
-            className="inline-flex items-center rounded-lg border border-border px-3.5 py-2 text-sm font-medium hover:bg-surface-muted"
-          >
-            Report a bug or suggest a source
-          </a>
         </div>
       </Section>
       </div>
