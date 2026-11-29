@@ -49,10 +49,7 @@ export default function AboutPage() {
 
       <Section title="Who I am">
         <p>
-          I&apos;m{" "}
-            Matt Carter
-          . I built Bay Flood Watch as an independent side project. It isn&apos;t affiliated with any government
-          agency, utility, or news organization.
+          This page is originally build by Matt Carter.  This site is now only for testing.  
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         </p>
