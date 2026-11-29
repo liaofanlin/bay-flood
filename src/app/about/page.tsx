@@ -49,7 +49,7 @@ export default function AboutPage() {
 
       <Section title="Who I am">
         <p>
-          This page is originally build by Matt Carter.  This site is now only for testing.  
+          This page was originally build by Matt Carter.  This site is now only for personal testing.  
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         </p>
