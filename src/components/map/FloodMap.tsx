@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
-import type { FloodAlert, GaugeSummary, OutageReport, PowerOutage, RoadClosure,
+import type { EvacuationZone, FloodAlert, GaugeSummary, OutageReport, PowerOutage, RoadClosure,
   Selection, TideStationReport, TrafficCamera } from "@/types/flood";
 import { rank } from "@/lib/categories";
 import { wireInteractions } from "./interactions";
@@ -14,8 +14,8 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { addRadarLayers, useRadar } from "./radar";
 import { RadarControl } from "./RadarControl";
 import { LocateButton, useLocate } from "./LocateButton";
-import { BASEMAP, BAY_CENTER, LAYER_IDS, OVERLAY_LAYERS, alertsGeoJson, camerasGeoJson,
-  closureLinesGeoJson, closuresGeoJson, gaugesGeoJson, outagesGeoJson, type LayerKey } from "./layers";
+import { BASEMAP, BAY_CENTER, LAYER_IDS, OVERLAY_LAYERS, alertsGeoJson, camerasGeoJson, closureLinesGeoJson,
+  closuresGeoJson, evacuationsGeoJson, gaugesGeoJson, outagesGeoJson, type LayerKey } from "./layers";
 
 interface Props {
   alerts: FloodAlert[];
@@ -24,6 +24,7 @@ interface Props {
   outages: OutageReport | null;
   cameras: TrafficCamera[];
   closures: RoadClosure[];
+  evacuations: EvacuationZone[];
   layers: Record<LayerKey, boolean>;
   selection: Selection | null;
   focus: [number, number] | null;
@@ -34,7 +35,7 @@ interface Props {
 
 const EMPTY = { type: "FeatureCollection", features: [] } as GeoJSON.FeatureCollection;
 
-export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, layers, selection, focus, onSelect, bottomInset = 0 }: Props) {
+export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, evacuations, layers, selection, focus, onSelect, bottomInset = 0 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const mlRef = useRef<typeof import("maplibre-gl") | null>(null);
@@ -44,6 +45,7 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, la
   const cameraIndex = useRef(new Map<string, TrafficCamera>());
   const alertIndex = useRef(new Map<string, FloodAlert>());
   const closureIndex = useRef(new Map<string, RoadClosure>());
+  const evacIndex = useRef(new Map<string, EvacuationZone>());
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, la
       m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
 
       m.on("load", () => {
-        for (const src of ["alerts", "outage-areas", "outages", "closures", "closure-lines", "gauges"]) {
+        for (const src of ["alerts", "evacuations", "outage-areas", "outages", "closures", "closure-lines", "gauges"]) {
           m.addSource(src, { type: "geojson", data: EMPTY });
         }
         // ~800 cameras: cluster until street-level zoom.
@@ -83,7 +85,7 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, la
         const popup = new ml.Popup({ closeButton: false, offset: 14, maxWidth: "280px" });
         // Always above the marker; interactions.ts slides the card back on screen near the edges.
         const tapPopup = new ml.Popup({ closeButton: false, closeOnClick: false, anchor: "bottom", offset: 14, maxWidth: "min(300px, calc(100vw - 24px))", className: "tap-popup" });
-        const indexes = { gauges: gaugeIndex, outages: outageIndex, cameras: cameraIndex, alerts: alertIndex, closures: closureIndex };
+        const indexes = { gauges: gaugeIndex, outages: outageIndex, cameras: cameraIndex, alerts: alertIndex, closures: closureIndex, evacuations: evacIndex };
         wireInteractions(m, popup, tapPopup, mapTargets(m, indexes), (s) => selectRef.current(s));
         setReady(true);
       });
@@ -117,6 +119,11 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, la
     gaugeIndex.current = new Map(gauges.map((g) => [g.lid, g]));
     if (ready) setData("gauges", gaugesGeoJson(gauges));
   }, [ready, gauges]);
+
+  useEffect(() => {
+    evacIndex.current = new Map(evacuations.map((z) => [z.id, z]));
+    if (ready) setData("evacuations", evacuationsGeoJson(evacuations));
+  }, [ready, evacuations]);
 
   useEffect(() => {
     closureIndex.current = new Map(closures.map((c) => [c.id, c]));

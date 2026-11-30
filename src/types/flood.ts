@@ -212,10 +212,36 @@ export interface RoadClosure {
   endLon: number | null;
 }
 
+export type EvacuationStatus = "order" | "warning" | "advisory" | "shelter";
+
+/** A county evacuation zone under an order, warning, advisory or shelter-in-place (via Cal OES). */
+export interface EvacuationZone {
+  id: string;
+  status: EvacuationStatus;
+  /** County wording, e.g. "Evacuation Order" */
+  statusLabel: string;
+  county: string;
+  city: string;
+  zoneName: string;
+  zoneId: string;
+  /** e.g. "Flooding" */
+  reason: string | null;
+  criticalInfo: string | null;
+  publicInfo: string | null;
+  /** When the county last changed this zone */
+  updated: string | null;
+  /** Polygon or MultiPolygon, simplified for the map */
+  geometry: Geometry;
+  /** Center of the zone's bounding box, for focusing the map */
+  lat: number;
+  lon: number;
+}
+
 export type Selection =
   | { type: "alert"; id: string }
   | { type: "gauge"; id: string }
   | { type: "tide"; id: string }
   | { type: "outage"; id: string }
   | { type: "camera"; id: string }
-  | { type: "closure"; id: string };
+  | { type: "closure"; id: string }
+  | { type: "evacuation"; id: string };

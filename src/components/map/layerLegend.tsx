@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FloodCategory } from "@/types/flood";
 import { ALERT_COLOR, CATEGORY_COLOR } from "@/lib/categories";
+import { EVAC_COLOR } from "@/lib/evacuations";
 import { CAMERA_FILL, CAMERA_VIDEO_RING, CLOSURE_FILL, CLOSURE_STORM_FILL, OUTAGE_FILL } from "./mapIcons";
 import type { LayerKey } from "./layers";
 
@@ -9,6 +10,7 @@ export const RADAR_GRADIENT =
   "linear-gradient(90deg, #04e9e7, #019ff4, #0300f4, #02fd02, #01c501, #008e00, #fdf802, #e5bc00, #fd9500, #fd0000, #d40000, #bc0000, #f800fd)";
 
 export const LAYER_INFO: { key: LayerKey; label: string; description: string }[] = [
+  { key: "evacuations", label: "Evacuations", description: "County evacuation orders and warnings" },
   { key: "alerts", label: "NWS alerts", description: "Flood warnings, watches and advisories" },
   { key: "gauges", label: "Creek gauges", description: "Creek and river water levels" },
   { key: "tides", label: "Bay tides", description: "Water level and storm surge" },
@@ -22,6 +24,17 @@ export const LAYER_INFO: { key: LayerKey; label: string; description: string }[]
 export function LayerGlyph({ layer, size = 20 }: { layer: LayerKey; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 20 20", "aria-hidden": true } as const;
   switch (layer) {
+    case "evacuations":
+      return (
+        <svg {...common}>
+          <defs>
+            <pattern id="evac-legend-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="1.6" height="4" fill={EVAC_COLOR.order} fillOpacity=".6" />
+            </pattern>
+          </defs>
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="url(#evac-legend-hatch)" stroke={EVAC_COLOR.order} strokeWidth="1.8" />
+        </svg>
+      );
     case "gauges":
       return (
         <svg {...common}>
@@ -113,6 +126,17 @@ export function LayerKeyDetail({ layer }: { layer: LayerKey }) {
             ))}
           </ul>
           {note("A pulsing ring means at or near flood stage. Zoomed out, normal gauges fade to small dots.")}
+        </div>
+      );
+    case "evacuations":
+      return (
+        <div className="space-y-1.5">
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+            <Chip color={EVAC_COLOR.order} shape="area">Order: leave now</Chip>
+            <Chip color={EVAC_COLOR.warning} shape="area">Warning: get ready</Chip>
+            <Chip color={EVAC_COLOR.shelter} shape="area">Shelter in place</Chip>
+          </ul>
+          {note("Striped zones come from each county's evacuation system. Only zones under an order or warning appear.")}
         </div>
       );
     case "alerts":

@@ -1,5 +1,6 @@
 import type { FeatureCollection } from "geojson";
-import type { FloodAlert, GaugeSummary, PowerOutage, RoadClosure, TrafficCamera } from "@/types/flood";
+import type { EvacuationZone, FloodAlert, GaugeSummary, PowerOutage, RoadClosure, TrafficCamera } from "@/types/flood";
+import { EVAC_COLOR, EVAC_RANK } from "@/lib/evacuations";
 import { CLOSURE_FILL, CLOSURE_STORM_FILL } from "./mapIcons";
 import { ALERT_COLOR, ALERT_RANK, CATEGORY_COLOR, rank } from "@/lib/categories";
 
@@ -10,7 +11,7 @@ export const BASEMAP = {
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 };
 
-export type LayerKey = "alerts" | "gauges" | "tides" | "closures" | "outages" | "cameras" | "radar";
+export type LayerKey = "evacuations" | "alerts" | "gauges" | "tides" | "closures" | "outages" | "cameras" | "radar";
 
 export const CAMERA_COLOR = "#334155";
 /** Cameras appear at neighborhood zoom; the regional view is about water. */
@@ -24,6 +25,20 @@ export function camerasGeoJson(cameras: TrafficCamera[]): FeatureCollection {
       geometry: { type: "Point", coordinates: [c.lon, c.lat] },
       properties: { id: c.id, video: c.streamUrl ? 1 : 0 },
     })),
+  };
+}
+
+/** Evacuation zones, worst status drawn last (on top). */
+export function evacuationsGeoJson(zones: EvacuationZone[]): FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: [...zones]
+      .sort((a, b) => EVAC_RANK[a.status] - EVAC_RANK[b.status])
+      .map((z) => ({
+        type: "Feature",
+        geometry: z.geometry,
+        properties: { id: z.id, status: z.status, color: EVAC_COLOR[z.status], rank: EVAC_RANK[z.status] },
+      })),
   };
 }
 
@@ -117,6 +132,29 @@ export const OVERLAY_LAYERS = [
     type: "line",
     source: "alerts",
     paint: { "line-color": ["get", "color"], "line-width": 1.5, "line-opacity": 0.85 },
+  },
+  // Evacuation zones: tinted, hatched and outlined, above NWS alert areas so they always read.
+  {
+    id: "evac-fill",
+    type: "fill",
+    source: "evacuations",
+    paint: { "fill-color": ["get", "color"], "fill-opacity": 0.12 },
+  },
+  {
+    id: "evac-hatch",
+    type: "fill",
+    source: "evacuations",
+    paint: { "fill-pattern": ["concat", "evac-hatch-", ["get", "status"]] },
+  },
+  {
+    id: "evac-line",
+    type: "line",
+    source: "evacuations",
+    layout: { "line-join": "round" },
+    paint: {
+      "line-color": ["get", "color"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, ["case", [">=", ["get", "rank"], 3], 2, 1.25], 13, ["case", [">=", ["get", "rank"], 3], 3.5, 2.5]],
+    },
   },
   // Cameras sit below outages and gauges: useful context, never the headline.
   // Square camera icons (never round, so they can't be mistaken for gauges), hidden
@@ -277,6 +315,7 @@ export const OVERLAY_LAYERS = [
 ] as const;
 
 export const LAYER_IDS: Record<LayerKey, string[]> = {
+  evacuations: ["evac-fill", "evac-hatch", "evac-line"],
   alerts: ["alerts-fill", "alerts-line"],
   gauges: ["gauges-risk-pulse", "gauges-risk-ring", "gauges-circle", "gauges-selected"],
   tides: [],

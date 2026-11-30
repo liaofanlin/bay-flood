@@ -8,6 +8,7 @@ import { InstallHint } from "@/components/pwa/InstallHint";
 import { CameraDetail } from "@/components/camera/CameraPanel";
 import { OutageDetail, OutageSummary } from "@/components/panel/OutagePanel";
 import { ClosureDetail, ClosureSummary } from "@/components/panel/ClosurePanel";
+import { EvacuationDetail, EvacuationSummary } from "@/components/panel/EvacuationPanel";
 import { SummaryCard } from "@/components/panel/SummaryCard";
 import { AlertDetail, AlertList } from "@/components/panel/AlertList";
 import { TideDetail, TideList } from "@/components/panel/TidePanel";
@@ -24,7 +25,7 @@ interface Props {
 
 /** Everything in the side panel (desktop) or bottom sheet (phones): banners, overview or a detail view, footer. */
 export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props) {
-  const { alerts, tides, gauges, cameras, outages, closures } = data;
+  const { alerts, tides, gauges, cameras, outages, closures, evacuations } = data;
   const find = <T,>(type: Selection["type"], list: T[] | undefined, key: (x: T) => string) =>
     selection?.type === type ? list?.find((x) => key(x) === selection.id) : undefined;
 
@@ -34,6 +35,7 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
   const outage = find("outage", outages?.outages, (o) => o.id);
   const camera = find("camera", cameras, (c) => c.id);
   const closure = find("closure", closures, (c) => c.id);
+  const evacuation = find("evacuation", evacuations, (z) => z.id);
 
   return (
     <div className="space-y-3 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
@@ -55,6 +57,8 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-16 w-full" />
         </Card>
+      ) : evacuation ? (
+        <EvacuationDetail zone={evacuation} onBack={onBack} />
       ) : alert ? (
         <AlertDetail alert={alert} onBack={onBack} />
       ) : tide ? (
@@ -69,6 +73,7 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
         <ClosureDetail closure={closure} onBack={onBack} />
       ) : (
         <>
+          {evacuations.length > 0 && <EvacuationSummary zones={evacuations} onSelect={onSelect} />}
           <SummaryCard alerts={alerts} gauges={gauges} tides={tides} />
           <OutlookCard outlook={data.outlook ?? null} error={data.outlookError} onFocus={onFocus} />
           <AlertList alerts={alerts} onSelect={onSelect} />

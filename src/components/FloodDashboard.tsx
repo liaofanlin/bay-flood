@@ -20,7 +20,7 @@ import { SheetHeader } from "@/components/sheet/SheetHeader";
 export function FloodDashboard() {
   const data = useFloodData();
   const isMobile = useIsMobile();
-  const { gauges, tides, outages, cameras, closures } = data;
+  const { gauges, tides, outages, cameras, closures, evacuations } = data;
 
   const [layers, setLayers] = useLayers();
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -44,10 +44,12 @@ export function FloodDashboard() {
                 ? cameras.find((c) => c.id === s.id)
                 : s.type === "closure"
                   ? closures.find((c) => c.id === s.id)
-                  : null;
+                  : s.type === "evacuation"
+                    ? evacuations.find((z) => z.id === s.id)
+                    : null;
       if (point) setFocus([point.lon, point.lat]);
     },
-    [gauges, tides, outages, cameras, closures],
+    [gauges, tides, outages, cameras, closures, evacuations],
   );
 
   const status = data.offline
@@ -75,6 +77,7 @@ export function FloodDashboard() {
           outages={outages}
           cameras={cameras}
           closures={closures}
+          evacuations={evacuations}
           layers={layers}
           selection={selection}
           focus={focus}
@@ -89,7 +92,7 @@ export function FloodDashboard() {
           snap={snap}
           onSnapChange={setSnap}
           onHeightChange={setSheetH}
-          header={<SheetHeader alerts={data.alerts} outlook={data.outlook} status={status} offline={data.offline} />}
+          header={<SheetHeader evacuations={evacuations} alerts={data.alerts} outlook={data.outlook} status={status} offline={data.offline} />}
         >
           {body}
         </BottomSheet>
