@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { FloodCategory } from "@/types/flood";
 import { ALERT_COLOR, CATEGORY_COLOR } from "@/lib/categories";
 import { EVAC_COLOR } from "@/lib/evacuations";
+import { REGION } from "@/lib/region";
 import { CAMERA_FILL, CAMERA_VIDEO_RING, CLOSURE_FILL, CLOSURE_STORM_FILL, OUTAGE_FILL } from "./mapIcons";
 import type { LayerKey } from "./layers";
 
@@ -13,9 +14,9 @@ export const LAYER_INFO: { key: LayerKey; label: string; description: string }[]
   { key: "evacuations", label: "Evacuations", description: "County evacuation orders and warnings" },
   { key: "alerts", label: "NWS alerts", description: "Flood warnings, watches and advisories" },
   { key: "gauges", label: "Creek gauges", description: "Creek and river water levels" },
-  { key: "tides", label: "Bay tides", description: "Water level and storm surge" },
-  { key: "closures", label: "Road closures", description: "Highway closures and CHP flood reports" },
-  { key: "outages", label: "Power outages", description: "PG&E and other utilities, via Cal OES" },
+  { key: "tides", label: REGION.tideLayer, description: "Water level and storm surge" },
+  { key: "closures", label: "Road closures", description: REGION.chp511 ? "Highway closures and CHP flood reports" : "State highway closures from Caltrans" },
+  { key: "outages", label: "Power outages", description: `${REGION.utilities}, via Cal OES` },
   { key: "cameras", label: "Traffic cams", description: "Caltrans road cameras" },
   { key: "radar", label: "Radar", description: "Rain over the last 50 minutes" },
 ];

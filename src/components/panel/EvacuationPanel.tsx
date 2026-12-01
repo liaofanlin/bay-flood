@@ -29,7 +29,7 @@ function Updated({ zone }: { zone: EvacuationZone }) {
   );
 }
 
-/** Top-of-overview card while any Bay Area zone is under a warning or order. */
+/** Top-of-overview card while any zone in the region is under a warning or order. */
 export function EvacuationSummary({ zones, onSelect }: { zones: EvacuationZone[]; onSelect: (s: Selection) => void }) {
   const sorted = [...zones].sort((a, b) => EVAC_RANK[b.status] - EVAC_RANK[a.status]);
   const worst = sorted[0].status;

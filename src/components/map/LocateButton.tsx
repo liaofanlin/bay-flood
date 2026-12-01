@@ -4,14 +4,11 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import { cn } from "@/lib/format";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { REGION, inRegion } from "@/lib/region";
 
 type MapLib = typeof import("maplibre-gl");
 type Status = "idle" | "locating" | "located" | "error";
 
-/** Rough Bay Area envelope (same as the data sources): Santa Rosa → Santa Cruz, Bodega → Brentwood. */
-const BAY = { west: -123.3, south: 36.9, east: -121.4, north: 38.8 };
-const inBayArea = (lon: number, lat: number) =>
-  lon >= BAY.west && lon <= BAY.east && lat >= BAY.south && lat <= BAY.north;
 
 export interface LocateState {
   supported: boolean;
@@ -65,9 +62,9 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
         m.flyTo({ center: lngLat, zoom: Math.max(m.getZoom(), 12.5), speed: 1.6 });
         setStatus("located");
         setMessage(
-          inBayArea(...lngLat)
+          inRegion(...lngLat)
             ? null
-            : "You're outside the Bay Area. This map only covers Bay Area flood data.",
+            : `You're outside ${REGION.place}. This map only covers flood data for ${REGION.place}.`,
         );
       },
       (err) => {

@@ -11,10 +11,11 @@ import { addMapIcons } from "./mapIcons";
 import { useMapPadding, useRiskPulse } from "./mapEffects";
 import { useTideMarkers } from "./tideMarkers";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { REGION } from "@/lib/region";
 import { addRadarLayers, useRadar } from "./radar";
 import { RadarControl } from "./RadarControl";
 import { LocateButton, useLocate } from "./LocateButton";
-import { BASEMAP, BAY_CENTER, LAYER_IDS, OVERLAY_LAYERS, alertsGeoJson, camerasGeoJson, closureLinesGeoJson,
+import { BASEMAP, LAYER_IDS, OVERLAY_LAYERS, alertsGeoJson, camerasGeoJson, closureLinesGeoJson,
   closuresGeoJson, evacuationsGeoJson, gaugesGeoJson, outagesGeoJson, type LayerKey } from "./layers";
 
 interface Props {
@@ -64,8 +65,8 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, ev
       const m = new ml.Map({
         container: container.current,
         style: dark ? BASEMAP.dark : BASEMAP.light,
-        center: BAY_CENTER,
-        zoom: container.current.clientWidth < 600 ? 7.8 : 8.6,
+        center: REGION.center,
+        zoom: container.current.clientWidth < 600 ? REGION.zoom[0] : REGION.zoom[1],
         attributionControl: { compact: true },
       });
       m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
@@ -168,7 +169,7 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, ev
 
   return (
     <>
-      <div ref={container} className="h-full w-full" role="region" aria-label="Bay Area flood map" />
+      <div ref={container} className="h-full w-full" role="region" aria-label={`${REGION.name} map`} />
       {layers.radar && <RadarControl radar={radar} />}
       <LocateButton state={located} />
     </>

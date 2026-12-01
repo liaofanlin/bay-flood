@@ -1,4 +1,5 @@
 import type { EvacuationStatus, EvacuationZone } from "@/types/flood";
+import { REGION } from "@/lib/region";
 
 /** Evacuation wording and colors shared by the map, labels, sheet header and panel. */
 
@@ -44,8 +45,8 @@ export function evacuationHeadline(zones: EvacuationZone[]): { status: Evacuatio
   const worst = zones.reduce((a, b) => (EVAC_RANK[b.status] > EVAC_RANK[a.status] ? b : a)).status;
   const n = zones.filter((z) => z.status === worst).length;
   const label = n === 1 ? EVAC_PLURAL[worst].replace(/ies$/, "y").replace(/s$/, "") : EVAC_PLURAL[worst];
-  return { status: worst, text: `${n === 1 ? "" : `${n} `}${label}${n === 1 ? ` in ${zones.find((z) => z.status === worst)!.county || "the Bay Area"}` : ""}` };
+  return { status: worst, text: `${n === 1 ? "" : `${n} `}${label}${n === 1 ? ` in ${zones.find((z) => z.status === worst)!.county || REGION.place}` : ""}` };
 }
 
-/** Genasys Protect, where Bay Area residents look up their zone and its status. */
+/** Genasys Protect, where residents of most California counties look up their zone and its status. */
 export const ZONE_LOOKUP_URL = "https://protect.genasys.com/";

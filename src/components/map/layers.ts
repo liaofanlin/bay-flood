@@ -4,8 +4,6 @@ import { EVAC_COLOR, EVAC_RANK } from "@/lib/evacuations";
 import { CLOSURE_FILL, CLOSURE_STORM_FILL } from "./mapIcons";
 import { ALERT_COLOR, ALERT_RANK, CATEGORY_COLOR, rank } from "@/lib/categories";
 
-export const BAY_CENTER: [number, number] = [-122.25, 37.75];
-
 export const BASEMAP = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",

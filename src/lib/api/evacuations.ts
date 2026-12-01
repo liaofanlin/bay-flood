@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
 import type { EvacuationStatus, EvacuationZone } from "@/types/flood";
+import { REGION_ENVELOPE } from "@/lib/region";
 import { getJson } from "./http";
 
 /**
@@ -11,8 +12,6 @@ import { getJson } from "./http";
 const SERVICE =
   "https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/CA_EVACUATIONS_CalOESHosted_view/FeatureServer/0/query";
 
-/** Same envelope as the other Bay Area feeds: Santa Rosa → Santa Cruz, Bodega → Brentwood. */
-const BAY_BBOX = "-123.3,36.9,-121.4,38.8";
 
 interface ZoneProps {
   OBJECTID: number;
@@ -73,8 +72,7 @@ export function toZone(f: Feature<Geometry | null, ZoneProps>): EvacuationZone |
     county: titleCase(clean(p.COUNTY) ?? ""),
     // Some counties put a short code here ("CAS"); only keep real place names.
     city: city && !/^[A-Z0-9]{1,4}$/.test(city) ? titleCase(city) : "",
-    // "US-CA-XLA-CAS-OAKCANYON" → "Zone OAKCANYON" when the county gives no name.
-    zoneName: clean(p.ZONE_NAME) ?? `Zone ${zoneId.split("-").pop()}`,
+    zoneName: clean(p.ZONE_NAME) ?? fallbackName(zoneId, clean(p.COUNTY)),
     zoneId,
     reason: clean(p.EVENT_TYPE) ?? shortNote,
     criticalInfo: clean(p.CRITICAL_INFO),
@@ -86,13 +84,26 @@ export function toZone(f: Feature<Geometry | null, ZoneProps>): EvacuationZone |
   };
 }
 
+/**
+ * When the county gives no name, use the ID's last part: "US-CA-XLA-CAS-OAKCANYON" → "Zone OAKCANYON".
+ * Orange County repeats its name in the ID ("US-CA-Orange3851"), so drop it: "Zone 3851".
+ */
+function fallbackName(zoneId: string, county: string | null): string {
+  let tail = zoneId.split("-").pop() ?? zoneId;
+  const word = county?.replace(/\s+/g, "");
+  if (word && tail.toLowerCase().startsWith(word.toLowerCase()) && /^\d/.test(tail.slice(word.length))) {
+    tail = tail.slice(word.length);
+  }
+  return `Zone ${tail}`;
+}
+
 const RANK: Record<EvacuationStatus, number> = { order: 3, shelter: 2, warning: 1, advisory: 0 };
 
 /**
- * Evacuation zones in the Bay Area. `bbox` exists so the scripted tests can point at
- * an area with active zones; the app always uses the Bay Area.
+ * Evacuation zones in the region. `bbox` exists so the scripted tests can point at
+ * an area with active zones; the app always uses the region envelope.
  */
-export async function getEvacuationZones(bbox: string = BAY_BBOX): Promise<EvacuationZone[]> {
+export async function getEvacuationZones(bbox: string = REGION_ENVELOPE): Promise<EvacuationZone[]> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 120, expire: 3600 });
 
