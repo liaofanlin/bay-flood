@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLayers } from "@/hooks/useLayers";
 import { formatRelative } from "@/lib/format";
 import { AppHeader } from "@/components/brand/AppHeader";
+import { RegionSwitchHint } from "@/components/brand/RegionSwitch";
 import { FloodMap } from "@/components/map/FloodMap";
 import { LayerToggles } from "@/components/map/LayerToggles";
 import { PanelBody } from "@/components/panel/PanelBody";
@@ -85,6 +86,7 @@ export function FloodDashboard() {
           bottomInset={bottomInset}
         />
         <LayerToggles layers={layers} onChange={setLayers} />
+        <RegionSwitchHint />
       </main>
 
       {isMobile ? (

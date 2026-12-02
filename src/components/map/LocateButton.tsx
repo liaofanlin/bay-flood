@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import { cn } from "@/lib/format";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { REGION, inRegion } from "@/lib/region";
+import { REGION, SISTER, inRegion, regionAt } from "@/lib/region";
+import { SwitchLink } from "@/components/brand/RegionSwitch";
 
 type MapLib = typeof import("maplibre-gl");
 type Status = "idle" | "locating" | "located" | "error";
@@ -14,6 +15,8 @@ export interface LocateState {
   supported: boolean;
   status: Status;
   message: string | null;
+  /** The visitor turned out to be in the other site's region. */
+  inSister: boolean;
   locate: () => void;
   dismiss: () => void;
 }
@@ -26,6 +29,7 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
   const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const [inSister, setInSister] = useState(false);
   const marker = useRef<Marker | null>(null);
 
   useEffect(() => {
@@ -61,14 +65,19 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
         marker.current.setLngLat(lngLat).addTo(m);
         m.flyTo({ center: lngLat, zoom: Math.max(m.getZoom(), 12.5), speed: 1.6 });
         setStatus("located");
+        const sister = regionAt(...lngLat) === SISTER.id;
+        setInSister(sister);
         setMessage(
           inRegion(...lngLat)
             ? null
-            : `You're outside ${REGION.place}. This map only covers flood data for ${REGION.place}.`,
+            : sister
+              ? `You're in ${SISTER.place}. This map covers ${REGION.place}.`
+              : `You're outside ${REGION.place}. This map only covers flood data for ${REGION.place}.`,
         );
       },
       (err) => {
         setStatus("error");
+        setInSister(false);
         setMessage(
           err.code === err.PERMISSION_DENIED
             ? "Location is turned off for this site. Allow it in your browser or phone settings, then try again."
@@ -81,13 +90,13 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
     );
   };
 
-  return { supported, status, message, locate, dismiss: () => setMessage(null) };
+  return { supported, status, message, inSister, locate, dismiss: () => setMessage(null) };
 }
 
 export function LocateButton({ state }: { state: LocateState }) {
   const compact = useIsMobile();
   if (!state.supported) return null;
-  const { status, message, locate, dismiss } = state;
+  const { status, message, inSister, locate, dismiss } = state;
   const busy = status === "locating";
 
   return (
@@ -122,7 +131,15 @@ export function LocateButton({ state }: { state: LocateState }) {
           role="status"
           className="flex max-w-[15rem] items-start gap-2 rounded-xl border border-border bg-surface/95 px-3 py-2 text-xs leading-snug shadow-lg backdrop-blur"
         >
-          <span className="flex-1">{message}</span>
+          <span className="flex-1">
+            {message}
+            {inSister && (
+              <>
+                {" "}
+                <SwitchLink />
+              </>
+            )}
+          </span>
           <button type="button" onClick={dismiss} aria-label="Dismiss" className="-m-0.5 p-0.5 text-muted hover:text-foreground">
             ✕
           </button>

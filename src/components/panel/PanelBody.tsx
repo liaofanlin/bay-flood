@@ -14,7 +14,8 @@ import { AlertDetail, AlertList } from "@/components/panel/AlertList";
 import { TideDetail, TideList } from "@/components/panel/TidePanel";
 import { GaugeDetailCard, GaugeList } from "@/components/panel/GaugePanel";
 import { Card, Skeleton } from "@/components/ui/Badge";
-import { REGION } from "@/lib/region";
+import { REGION, SISTER } from "@/lib/region";
+import { SwitchLink } from "@/components/brand/RegionSwitch";
 
 interface Props {
   data: FloodData;
@@ -88,6 +89,9 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
         Not an official warning service. Follow evacuation orders from local officials and call 911 in an emergency.{" "}
         <Link href="/about" className="underline">About this app</Link>. Data: NWS, NOAA CO-OPS, NOAA NWPS/USGS, Cal OES,
         Caltrans{REGION.chp511 && ", 511.org"}.
+      </p>
+      <p className="px-1 pb-3 text-xs text-muted">
+        This map covers {REGION.place}. In {SISTER.place}? <SwitchLink />
       </p>
     </div>
   );

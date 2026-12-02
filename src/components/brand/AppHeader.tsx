@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark, WaveEdge } from "./Wordmark";
 import { REGION } from "@/lib/region";
+import { SwitchLink } from "./RegionSwitch";
 
 interface Props {
   status: string;
@@ -32,9 +33,12 @@ export function AppHeader({ status, offline }: Props) {
           </span>
         </div>
       </div>
-      <p className="px-4 pb-1 text-[11px] text-brand-foam/75" aria-live="polite">
-        {status}
-      </p>
+      <div className="flex items-baseline justify-between gap-3 px-4 pb-1">
+        <p className="text-[11px] text-brand-foam/75" aria-live="polite">
+          {status}
+        </p>
+        <SwitchLink tone="light" className="text-[11px]" />
+      </div>
       <WaveEdge />
     </header>
   );

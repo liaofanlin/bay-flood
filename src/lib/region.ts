@@ -18,6 +18,8 @@ export interface Region {
   siteUrl: string;
   /** Wordmark's light first word: "Bay" Flood Watch, "SoCal" Flood Watch */
   brand: string;
+  /** Short name on switch links: "Switch to SF Bay" */
+  switchLabel: string;
   name: string;
   tagline: string;
   /** In a sentence: "No flood alerts for the Bay Area." */
@@ -53,6 +55,7 @@ const BAY: Region = {
   id: "bay",
   siteUrl: "https://bayflood.watch",
   brand: "Bay",
+  switchLabel: "SF Bay",
   name: "Bay Flood Watch",
   tagline: "SF Bay Area · flood conditions",
   place: "the Bay Area",
@@ -98,6 +101,7 @@ const SOCAL: Region = {
   id: "socal",
   siteUrl: "https://la.bayflood.watch",
   brand: "SoCal",
+  switchLabel: "SoCal",
   name: "SoCal Flood Watch",
   tagline: "Southern California",
   place: "Southern California",
@@ -139,8 +143,17 @@ const SOCAL: Region = {
 
 export const REGION: Region = process.env.NEXT_PUBLIC_REGION === "socal" ? SOCAL : BAY;
 
+/** The other site, offered when someone is there (or wants to go there). */
+export const SISTER: Region = REGION.id === "socal" ? BAY : SOCAL;
+
 export const inRegion = (lon: number, lat: number, b = REGION.bbox) =>
   lon >= b.west && lon <= b.east && lat >= b.south && lat <= b.north;
+
+/** Which site covers a spot, if either. */
+export function regionAt(lon: number, lat: number): RegionId | null {
+  for (const r of [BAY, SOCAL]) if (inRegion(lon, lat, r.bbox)) return r.id;
+  return null;
+}
 
 /** ArcGIS envelope "west,south,east,north" */
 export const REGION_ENVELOPE = `${REGION.bbox.west},${REGION.bbox.south},${REGION.bbox.east},${REGION.bbox.north}`;
