@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark, WaveEdge } from "@/components/brand/Wordmark";
+import { REGION, SISTER } from "@/lib/region";
 
 export const metadata: Metadata = {
-  title: "About · Bay Flood Watch",
-  description: "Who built Bay Flood Watch, why, where the data comes from, and how to use it responsibly.",
+  title: `About · ${REGION.name}`,
+  description: `Who built ${REGION.name}, why, where the data comes from, and how to use it responsibly.`,
 };
 
 const REPO = "https://github.com/mcsplat/bay-flood";
 
-const SOURCES = [
-  ["National Weather Service", "Flood, flash flood, coastal flood, and surf alerts", "about every 2 minutes"],
-  ["NOAA Tides & Currents", "Bay water levels, predicted tides, and flood thresholds", "about every 6 minutes"],
+const SOURCES: [string, string, string][] = [
+  ["National Weather Service", "Flood, flash flood, coastal flood, and surf alerts, plus the rain forecast", "about every 2 minutes"],
+  ["Cal OES evacuation zones", "County evacuation orders, warnings, and shelter-in-place zones", "about every 2 minutes"],
+  ["NOAA Tides & Currents", `${REGION.tidePanel}, predicted tides, and flood thresholds`, "about every 6 minutes"],
   ["NOAA National Water Prediction Service (USGS gauges)", "Creek and river levels, flood stages, and official river forecasts", "about every 5 minutes"],
-  ["Cal OES (mirroring PG&E)", "Active power outages and outage areas", "about every 15 minutes"],
+  ["California Geological Survey and Cal OES", "Tsunami Hazard Areas for evacuation planning", "when the state reissues a county map"],
+  ["Caltrans Lane Closure System", "State highway closures crews have in place", "about every 5 minutes"],
+  ...(REGION.chp511 ? [["511 SF Bay", "CHP reports of flooding on the road", "about every 5 minutes"] as [string, string, string]] : []),
+  [`Cal OES (mirroring ${REGION.utilities})`, "Active power outages and outage areas", "about every 15 minutes"],
   ["Caltrans", "Traffic camera stills and live video", "every few minutes"],
-] as const;
+];
 
 export default function AboutPage() {
   return (
@@ -40,7 +45,7 @@ export default function AboutPage() {
       >
         <p className="font-semibold">Informative, not authoritative</p>
         <p className="mt-1">
-          Bay Flood Watch pulls together public data so you can see what&apos;s happening in one place. It is not an
+          {REGION.name} pulls together public data so you can see what&apos;s happening in one place. It is not an
           official warning service and it can be wrong, late, or incomplete. Feeds go down, sensors fail, and
           forecasts and trend estimates are only estimates. Always follow evacuation orders and instructions from
           local officials, and call 911 in an emergency.
@@ -48,16 +53,12 @@ export default function AboutPage() {
       </div>
 
       <Section title="Who I am">
-        <p>
-          This page was originally build by Matt Carter.  This site is now only for personal testing.  
-        </p>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        </p>
+        <p>Matt Carter originally built this app. This fork is for personal testing.</p>
       </Section>
 
       <Section title="Why I built this">
         <p>
-          When a big storm rolls through the Bay Area, the information you need is scattered: weather alerts in one
+          When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
           place, creek gauges in another, tide tables somewhere else, outage maps and traffic cameras on yet more
           sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the
           same.
@@ -66,6 +67,15 @@ export default function AboutPage() {
           The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
           they can make better decisions about where to go and when to stay put.
         </p>
+        {SISTER.siteUrl && (
+          <p>
+            Looking for {SISTER.place}?{" "}
+            <a href={SISTER.siteUrl} className="font-medium text-accent underline-offset-2 hover:underline">
+              {SISTER.name}
+            </a>{" "}
+            uses the same sources and works the same way.
+          </p>
+        )}
       </Section>
 
       <Section title="Where the data comes from">
@@ -96,7 +106,7 @@ export default function AboutPage() {
 
       <Section title="Open source">
         <p>
-          Bay Flood Watch is open source under the{" "}
+          {REGION.name} is open source under the{" "}
           <a href={`${REPO}/blob/main/LICENSE`} className="font-medium text-accent underline-offset-2 hover:underline">
             MIT License
           </a>
@@ -110,8 +120,6 @@ export default function AboutPage() {
           </a>{" "}
           explains how to get started.
         </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-        </div>
       </Section>
       </div>
     </main>
@@ -124,13 +132,5 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-3 space-y-3 text-[15px] leading-relaxed">{children}</div>
     </section>
-  );
-}
-
-function GitHubMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-    </svg>
   );
 }
