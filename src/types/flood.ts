@@ -244,4 +244,14 @@ export type Selection =
   | { type: "outage"; id: string }
   | { type: "camera"; id: string }
   | { type: "closure"; id: string }
-  | { type: "evacuation"; id: string };
+  | { type: "evacuation"; id: string }
+  | { type: "tsunami"; id: string };
+
+/** A county's official Tsunami Hazard Area (California Geological Survey / Cal OES). */
+export interface TsunamiZone {
+  id: string;
+  county: string;
+  /** The county's printable CGS hazard map (PDF) */
+  mapUrl: string | null;
+  geometry: Geometry;
+}

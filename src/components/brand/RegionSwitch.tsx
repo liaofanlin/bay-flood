@@ -76,7 +76,7 @@ export function RegionSwitchHint() {
         "md:flex-row md:items-center md:gap-3 md:py-2.5 md:pr-10",
         // Phones: top-left, clear of the round Layers button. Desktop: under the layer bar.
         "left-3 right-[4.25rem] top-[calc(0.75rem+env(safe-area-inset-top))]",
-        "md:left-1/2 md:right-auto md:top-[4.25rem] md:w-max md:max-w-md md:-translate-x-1/2",
+        "md:left-1/2 md:right-auto md:top-[6rem] md:w-max md:max-w-md md:-translate-x-1/2",
       )}
     >
       <div className="min-w-0 flex-1 text-[13px] leading-snug">

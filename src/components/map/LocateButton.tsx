@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import { cn } from "@/lib/format";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { REGION, SISTER, inRegion, regionAt } from "@/lib/region";
-import { SwitchLink } from "@/components/brand/RegionSwitch";
 
 type MapLib = typeof import("maplibre-gl");
 type Status = "idle" | "locating" | "located" | "error";
@@ -15,21 +14,26 @@ export interface LocateState {
   supported: boolean;
   status: Status;
   message: string | null;
-  /** The visitor turned out to be in the other site's region. */
-  inSister: boolean;
   locate: () => void;
   dismiss: () => void;
 }
 
 /**
+ * Hand-off between the two sites: "#here=lat,lon" on the other site's URL. A fragment never
+ * leaves the browser (it isn't sent to the server or logged), so the position stays private,
+ * and the other site can fly in without asking for location permission a second time.
+ */
+const HANDOFF = /^#here=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/;
+
+/**
  * "Use my location": asks the browser once, flies the map there, and drops a
- * "you are here" dot. The position stays in the browser and is never sent anywhere.
+ * "you are here" dot. If you're in the other region, it takes you to that site instead,
+ * which does the same fly-in there.
  */
 export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | null>, ready: boolean): LocateState {
   const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
-  const [inSister, setInSister] = useState(false);
   const marker = useRef<Marker | null>(null);
 
   useEffect(() => {
@@ -45,39 +49,60 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
     [],
   );
 
+  /** Drop the dot and fly there. */
+  const showAt = useCallback(
+    (lngLat: [number, number]) => {
+      const m = map.current;
+      const lib = ml.current;
+      if (!m || !lib) return;
+      if (!marker.current) {
+        const el = document.createElement("div");
+        el.setAttribute("role", "img");
+        el.setAttribute("aria-label", "Your location");
+        el.className = "user-location-dot";
+        marker.current = new lib.Marker({ element: el });
+      }
+      marker.current.setLngLat(lngLat).addTo(m);
+      m.flyTo({ center: lngLat, zoom: Math.max(m.getZoom(), 12.5), speed: 1.6 });
+      setStatus("located");
+    },
+    [map, ml],
+  );
+
+  // Arrived from the other site with a position: fly in once the map is ready.
+  useEffect(() => {
+    if (!ready) return;
+    const match = location.hash.match(HANDOFF);
+    if (!match) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    const lngLat: [number, number] = [Number(match[2]), Number(match[1])];
+    if (!inRegion(...lngLat)) return;
+    // Let the regional view paint first, so the fly-in reads as arriving.
+    const id = setTimeout(() => showAt(lngLat), 600);
+    return () => clearTimeout(id);
+  }, [ready, showAt]);
+
   const locate = () => {
-    const m = map.current;
-    const lib = ml.current;
-    if (!ready || !m || !lib || !("geolocation" in navigator)) return;
+    if (!ready || !map.current || !ml.current || !("geolocation" in navigator)) return;
     setStatus("locating");
     setMessage(null);
 
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const lngLat: [number, number] = [coords.longitude, coords.latitude];
-        if (!marker.current) {
-          const el = document.createElement("div");
-          el.setAttribute("role", "img");
-          el.setAttribute("aria-label", "Your location");
-          el.className = "user-location-dot";
-          marker.current = new lib.Marker({ element: el });
+        if (regionAt(...lngLat) === SISTER.id) {
+          // ~10 m precision is plenty for a map dot.
+          setMessage(`You're in ${SISTER.place}. Opening ${SISTER.name}…`);
+          window.open(`${SISTER.siteUrl}/#here=${coords.latitude.toFixed(4)},${coords.longitude.toFixed(4)}`, "_self");
+          return;
         }
-        marker.current.setLngLat(lngLat).addTo(m);
-        m.flyTo({ center: lngLat, zoom: Math.max(m.getZoom(), 12.5), speed: 1.6 });
-        setStatus("located");
-        const sister = regionAt(...lngLat) === SISTER.id;
-        setInSister(sister);
+        showAt(lngLat);
         setMessage(
-          inRegion(...lngLat)
-            ? null
-            : sister
-              ? `You're in ${SISTER.place}. This map covers ${REGION.place}.`
-              : `You're outside ${REGION.place}. This map only covers flood data for ${REGION.place}.`,
+          inRegion(...lngLat) ? null : `You're outside ${REGION.place}. This map only covers flood data for ${REGION.place}.`,
         );
       },
       (err) => {
         setStatus("error");
-        setInSister(false);
         setMessage(
           err.code === err.PERMISSION_DENIED
             ? "Location is turned off for this site. Allow it in your browser or phone settings, then try again."
@@ -90,13 +115,13 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
     );
   };
 
-  return { supported, status, message, inSister, locate, dismiss: () => setMessage(null) };
+  return { supported, status, message, locate, dismiss: () => setMessage(null) };
 }
 
 export function LocateButton({ state }: { state: LocateState }) {
   const compact = useIsMobile();
   if (!state.supported) return null;
-  const { status, message, inSister, locate, dismiss } = state;
+  const { status, message, locate, dismiss } = state;
   const busy = status === "locating";
 
   return (
@@ -131,15 +156,7 @@ export function LocateButton({ state }: { state: LocateState }) {
           role="status"
           className="flex max-w-[15rem] items-start gap-2 rounded-xl border border-border bg-surface/95 px-3 py-2 text-xs leading-snug shadow-lg backdrop-blur"
         >
-          <span className="flex-1">
-            {message}
-            {inSister && (
-              <>
-                {" "}
-                <SwitchLink />
-              </>
-            )}
-          </span>
+          <span className="flex-1">{message}</span>
           <button type="button" onClick={dismiss} aria-label="Dismiss" className="-m-0.5 p-0.5 text-muted hover:text-foreground">
             ✕
           </button>

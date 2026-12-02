@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Selection } from "@/types/flood";
+import type { FloodAlert, Selection, TsunamiZone } from "@/types/flood";
 import type { FloodData } from "@/hooks/useFloodData";
 import { OutlookCard } from "@/components/outlook/OutlookCard";
 import { InstallHint } from "@/components/pwa/InstallHint";
@@ -9,6 +9,7 @@ import { CameraDetail } from "@/components/camera/CameraPanel";
 import { OutageDetail, OutageSummary } from "@/components/panel/OutagePanel";
 import { ClosureDetail, ClosureSummary } from "@/components/panel/ClosurePanel";
 import { EvacuationDetail, EvacuationSummary } from "@/components/panel/EvacuationPanel";
+import { TsunamiAlertCard, TsunamiDetail } from "@/components/panel/TsunamiPanel";
 import { SummaryCard } from "@/components/panel/SummaryCard";
 import { AlertDetail, AlertList } from "@/components/panel/AlertList";
 import { TideDetail, TideList } from "@/components/panel/TidePanel";
@@ -19,6 +20,8 @@ import { SwitchLink } from "@/components/brand/RegionSwitch";
 
 interface Props {
   data: FloodData;
+  tsunami: TsunamiZone[];
+  tsunamiAlert: FloodAlert | null;
   selection: Selection | null;
   onSelect: (s: Selection) => void;
   onBack: () => void;
@@ -26,7 +29,7 @@ interface Props {
 }
 
 /** Everything in the side panel (desktop) or bottom sheet (phones): banners, overview or a detail view, footer. */
-export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props) {
+export function PanelBody({ data, tsunami, tsunamiAlert, selection, onSelect, onBack, onFocus }: Props) {
   const { alerts, tides, gauges, cameras, outages, closures, evacuations } = data;
   const find = <T,>(type: Selection["type"], list: T[] | undefined, key: (x: T) => string) =>
     selection?.type === type ? list?.find((x) => key(x) === selection.id) : undefined;
@@ -38,6 +41,7 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
   const camera = find("camera", cameras, (c) => c.id);
   const closure = find("closure", closures, (c) => c.id);
   const evacuation = find("evacuation", evacuations, (z) => z.id);
+  const tsunamiZone = find("tsunami", tsunami, (z) => z.id);
 
   return (
     <div className="space-y-3 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
@@ -59,6 +63,8 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-16 w-full" />
         </Card>
+      ) : tsunamiZone ? (
+        <TsunamiDetail zone={tsunamiZone} alert={tsunamiAlert} onBack={onBack} />
       ) : evacuation ? (
         <EvacuationDetail zone={evacuation} onBack={onBack} />
       ) : alert ? (
@@ -76,6 +82,7 @@ export function PanelBody({ data, selection, onSelect, onBack, onFocus }: Props)
       ) : (
         <>
           {evacuations.length > 0 && <EvacuationSummary zones={evacuations} onSelect={onSelect} />}
+          {tsunamiAlert && <TsunamiAlertCard alert={tsunamiAlert} onSelect={onSelect} />}
           <SummaryCard alerts={alerts} gauges={gauges} tides={tides} />
           <OutlookCard outlook={data.outlook ?? null} error={data.outlookError} onFocus={onFocus} />
           <AlertList alerts={alerts} onSelect={onSelect} />

@@ -16,6 +16,7 @@ const SOURCES: [string, string, string][] = [
   ["Cal OES evacuation zones", "County evacuation orders, warnings, and shelter-in-place zones", "about every 2 minutes"],
   ["NOAA Tides & Currents", `${REGION.tidePanel}, predicted tides, and flood thresholds`, "about every 6 minutes"],
   ["NOAA National Water Prediction Service (USGS gauges)", "Creek and river levels, flood stages, and official river forecasts", "about every 5 minutes"],
+  ["California Geological Survey and Cal OES", "Tsunami Hazard Areas for evacuation planning", "when the state reissues a county map"],
   ["Caltrans Lane Closure System", "State highway closures crews have in place", "about every 5 minutes"],
   ...(REGION.chp511 ? [["511 SF Bay", "CHP reports of flooding on the road", "about every 5 minutes"] as [string, string, string]] : []),
   [`Cal OES (mirroring ${REGION.utilities})`, "Active power outages and outage areas", "about every 15 minutes"],
